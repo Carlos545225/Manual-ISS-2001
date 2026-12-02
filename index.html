@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homologador CUPS a ISS 2001 — Acuerdo 256</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link href="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Franja Tricolor Institucional -->
+  <div class="tricolor-beam" aria-hidden="true"></div>
+
+  <!-- Navbar Superior Administrativo -->
+  <nav class="glass-nav sticky top-1 z-40 w-full">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Identidad -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0F2C59] via-[#1C4480] to-[#9E2A2B] flex items-center justify-center text-amber-300 shadow-md ring-2 ring-amber-400/40">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#0F2C59]">
+            HOMOLOGADOR CUPS · ISS 2001
+          </h1>
+          <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-300">
+            ACUERDO 256
+          </span>
+          <span class="hidden sm:inline-flex bg-blue-100 text-blue-900 text-xs font-bold px-2.5 py-0.5 rounded-full border border-blue-200">
+            CUPS 2026
+          </span>
+          <span class="hidden md:inline-flex bg-emerald-100 text-emerald-900 text-xs font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">
+            SIN REDONDEO
+          </span>
+        </div>
+      </div>
+
+      <!-- Controles Interactivos: Factor ISS (%) + Tipo de Sala + Liquidador Drawer -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="flex items-center">
+          <label for="factor-input" class="inline-flex items-center px-2.5 h-9 text-xs font-bold text-slate-800 bg-amber-100 border border-e-0 border-amber-300 rounded-s-lg whitespace-nowrap">
+            ISS + %
+          </label>
+          <input
+            type="number"
+            id="factor-input"
+            value="0"
+            step="0.01"
+            min="-99"
+            max="500"
+            class="font-mono-num rounded-none bg-white border border-amber-300 text-slate-900 font-bold text-sm focus:ring-amber-500 focus:border-amber-500 block w-20 h-9 px-2 text-right"
+            aria-label="Porcentaje adicional sobre ISS 2001 (0 = ISS Pleno)"
+          />
+          <button
+            type="button"
+            id="btn-reset-factor"
+            title="Restaurar ISS Pleno (+0%)"
+            class="inline-flex items-center justify-center px-2.5 h-9 text-xs font-semibold text-slate-700 bg-slate-100 border border-s-0 border-amber-300 rounded-e-lg hover:bg-amber-200/70"
+            aria-label="Restaurar ISS Pleno (0%)"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+
+        <select id="global-sala-select" title="Tipo de sala para liquidación UVR (Art. 77–81)"
+          class="bg-white border border-slate-300 text-slate-800 text-xs font-bold rounded-lg h-9 px-2.5 focus:ring-amber-500 focus:border-amber-500">
+          <option value="QUIROFANO">Sala: Quirófano (Art. 77)</option>
+          <option value="ESPECIAL">Sala: Especial (Art. 79)</option>
+          <option value="ENDOSCOPIA">Sala: Endoscopia (Art. 80)</option>
+          <option value="BASICA">Sala: Básica (Art. 81)</option>
+        </select>
+
+        <button
+          type="button"
+          id="btn-open-drawer"
+          data-drawer-target="liquidador-drawer"
+          data-drawer-show="liquidador-drawer"
+          data-drawer-placement="right"
+          aria-controls="liquidador-drawer"
+          class="relative inline-flex items-center gap-2 px-3.5 h-9 text-xs font-bold text-white bg-[#0F2C59] hover:bg-[#1C4480] rounded-lg shadow-sm focus:ring-4 focus:ring-blue-300"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span>Liquidador</span>
+          <span id="drawer-count-badge" class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 text-[11px] font-extrabold rounded-full bg-amber-400 text-slate-950">
+            0
+          </span>
+        </button>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+    <!-- ================================================================
+         VISTA 1: TABLERO EJECUTIVO
+         ================================================================ -->
+    <section id="view-tablero" class="view-panel active-view space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F2C59]">
+          Tablero Ejecutivo ISS 2001
+        </h2>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="btn-export-filtered-dash"
+            class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 rounded-xl shadow-sm transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exportar Plano Excel (.xlsx)
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Tarjetas KPI Bento -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bento-card kpi-accent-navy p-5 flex flex-col justify-between gap-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Plano CUPS 2026
+          </h3>
+          <div id="kpi-total" class="font-mono-num text-3xl font-extrabold text-[#0F2C59]">0</div>
+          <span id="kpi-hom-badge" class="w-fit bg-slate-100 text-slate-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+            0 homologados ISS
+          </span>
+        </div>
+
+        <div class="bento-card kpi-accent-crimson p-5 flex flex-col justify-between gap-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Quirúrgicos UVR
+          </h3>
+          <div id="kpi-uvr" class="font-mono-num text-3xl font-extrabold text-[#9E2A2B]">0</div>
+          <span id="kpi-uvr-pct" class="w-fit bg-rose-100 text-rose-900 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+            Capítulo I · Art. 1–18
+          </span>
+        </div>
+
+        <div class="bento-card kpi-accent-gold p-5 flex flex-col justify-between gap-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Tarifa Plena ($)
+          </h3>
+          <div id="kpi-fija" class="font-mono-num text-3xl font-extrabold text-[#0F2C59]">0</div>
+          <span id="kpi-fija-pct" class="w-fit bg-amber-100 text-amber-900 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+            Cap. II, III y IV
+          </span>
+        </div>
+
+        <div class="bento-card kpi-accent-teal p-5 flex flex-col justify-between gap-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Manual ISS Solo
+          </h3>
+          <div id="kpi-manual-puro" class="font-mono-num text-3xl font-extrabold text-[#2B6777]">0</div>
+          <span class="w-fit bg-emerald-100 text-emerald-900 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+            Acuerdo 256 Puro
+          </span>
+        </div>
+
+        <div class="bento-card kpi-accent-gold p-5 flex flex-col justify-between gap-3 bg-gradient-to-br from-amber-50/90 to-white/95">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900">
+            Filtro Activo
+          </h3>
+          <div id="kpi-filtro-count" class="font-mono-num text-3xl font-extrabold text-[#0F2C59]">0</div>
+          <span id="kpi-filtro-avg" class="font-mono-num w-fit bg-[#0F2C59] text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
+            Prom: $0
+          </span>
+        </div>
+      </div>
+
+      <!-- Panel de Filtros Dinámicos + Consulta Instantánea CUPS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Filtros Dinámicos -->
+        <div class="bento-card p-5 lg:col-span-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-[#0F2C59]">
+              Filtros Dinámicos
+            </h3>
+            <button type="button" id="btn-clear-dash-filters" class="text-xs font-bold text-[#9E2A2B] hover:underline">
+              Restablecer
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="dash-filter-tipo" class="block mb-1.5 text-xs font-bold text-slate-700">Tipo Liquidación</label>
+              <select id="dash-filter-tipo" class="bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl focus:ring-amber-500 focus:border-amber-500 block w-full p-2.5">
+                <option value="HOMOLOGADOS">HOMOLOGADOS ISS</option>
+                <option value="TODOS">TODOS (INCL. SIN HOMOLOGAR)</option>
+                <option value="UVR">QUIRÚRGICO (UVR)</option>
+                <option value="FIJO">TARIFA PLENA ($)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="dash-filter-cob" class="block mb-1.5 text-xs font-bold text-slate-700">Cobertura</label>
+              <select id="dash-filter-cob" class="bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl focus:ring-amber-500 focus:border-amber-500 block w-full p-2.5">
+                <option value="TODOS">TODOS</option>
+                <option value="POS">POS</option>
+                <option value="NO POS">NO POS</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="dash-filter-rips" class="block mb-1.5 text-xs font-bold text-slate-700">Archivo RIPS</label>
+              <select id="dash-filter-rips" class="bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl focus:ring-amber-500 focus:border-amber-500 block w-full p-2.5">
+                <option value="TODOS">TODOS</option>
+                <option value="AP">AP — Procedimientos</option>
+                <option value="AC">AC — Consultas</option>
+                <option value="AT">AT — Otros / Estancias</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="dash-filter-traz" class="block mb-1.5 text-xs font-bold text-slate-700">Trazabilidad ISS</label>
+              <select id="dash-filter-traz" class="bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl focus:ring-amber-500 focus:border-amber-500 block w-full p-2.5">
+                <option value="TODOS">TODOS</option>
+                <option value="SIN CAMBIOS">EXACTO (SIN CAMBIOS)</option>
+                <option value="HOMOLOGADO">HOMOLOGADO</option>
+                <option value="SIN HOMOLOGAR">SIN HOMOLOGAR</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-600">Rango Liquidado Activo</span>
+            <span id="dash-filter-range" class="font-mono-num text-xs font-extrabold text-[#0F2C59]">$0 — $0</span>
+          </div>
+        </div>
+
+        <!-- Consulta Instantánea por CUPS / ISS -->
+        <div class="bento-card p-5 lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-[#0F2C59]">
+              Consulta Instantánea por CUPS o Código ISS
+            </h3>
+            <span id="quick-cups-matches" class="bg-blue-100 text-blue-900 text-xs font-bold px-2.5 py-0.5 rounded-full">
+              1 registro
+            </span>
+          </div>
+
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <div class="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                </svg>
+              </div>
+              <input
+                type="text"
+                id="quick-cups-input"
+                value="512104"
+                placeholder="Código CUPS o ISS (ej. 512104, 890201, 902210, 039101)"
+                class="font-mono-num bg-white border border-slate-300 text-slate-900 text-sm font-bold rounded-xl focus:ring-amber-500 focus:border-amber-500 block w-full ps-10 p-2.5"
+              />
+            </div>
+            <button
+              type="button"
+              id="btn-quick-add-cart"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-[#0F2C59] hover:bg-[#1C4480] rounded-xl transition shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Liquidar
+            </button>
+          </div>
+
+          <div id="quick-cups-card" class="rounded-xl bg-slate-50/95 border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1 flex-1 min-w-[200px]">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="qc-cups" class="font-mono-num text-sm font-extrabold text-[#0F2C59]">512104</span>
+                  <span id="qc-tipo" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-900">UVR</span>
+                  <span id="qc-meta" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-800">AP · POS · EXACTO</span>
+                </div>
+                <div id="qc-desc-cups" class="text-sm font-bold text-slate-900 leading-snug"></div>
+                <div class="text-xs text-slate-600">
+                  <span class="font-bold text-[#0F2C59]">ISS 2001</span> <span id="qc-iss" class="font-mono-num font-bold text-[#0F2C59]"></span> — <span id="qc-desc-iss"></span>
+                </div>
+              </div>
+              <div class="text-right shrink-0 bg-[#0F2C59] text-white rounded-xl px-4 py-2.5 shadow-sm">
+                <div id="qc-base" class="font-mono-num text-xs font-bold text-amber-300">160 UVR</div>
+                <div id="qc-cop" class="font-mono-num text-xl font-extrabold">$0</div>
+              </div>
+            </div>
+            <div id="qc-uvr-breakdown" class="hidden pt-2 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráficas ApexCharts Interactivas -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="bento-card p-5 lg:col-span-7">
+          <h3 class="text-base font-extrabold text-[#0F2C59] mb-2">
+            Top Especialidades Quirúrgicas (UVR)
+          </h3>
+          <div id="chart-esp-counts" class="w-full min-h-[300px]"></div>
+        </div>
+
+        <div class="bento-card p-5 lg:col-span-5">
+          <h3 class="text-base font-extrabold text-[#0F2C59] mb-2">
+            Estado de Homologación CUPS 2026 ↔ ISS
+          </h3>
+          <div id="chart-trazabilidad" class="w-full min-h-[300px]"></div>
+        </div>
+
+        <div class="bento-card p-5 lg:col-span-12">
+          <h3 class="text-base font-extrabold text-[#0F2C59] mb-2">
+            Composición Exacta por Tramo UVR (Acuerdo 256 — Quirófano COP)
+          </h3>
+          <div id="chart-uvr-stack" class="w-full min-h-[330px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 2: PLANO HOMOLOGADOR CUPS 2026 A ISS 2001
+         ================================================================ -->
+    <section id="view-homologador" class="view-panel space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F2C59]">
+            Plano Homologador CUPS a ISS 2001
+          </h2>
+          <span class="bg-blue-100 text-blue-900 text-xs font-bold px-3 py-1 rounded-full border border-blue-200">
+            CUPS 2026 ↔ ACUERDO 256
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="hom-result-badge" class="font-mono-num bg-blue-100 text-blue-900 text-xs font-bold px-3 py-1.5 rounded-xl">
+            0 registros
+          </span>
+          <button
+            type="button"
+            id="btn-export-hom-xlsx"
+            class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 rounded-xl shadow-sm transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exportar Plano Excel (.xlsx)
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Búsqueda y Filtros -->
+      <div class="bento-card p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div class="relative md:col-span-4">
+          <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </div>
+          <input
+            type="search"
+            id="hom-search"
+            placeholder="Buscar CUPS 2026, ISS 2001, Ref. o descripción..."
+            class="bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl focus:ring-amber-500 focus:border-amber-500 block w-full ps-9 p-2.5"
+          />
+        </div>
+
+        <select id="hom-filter-tipo" class="md:col-span-2 bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl p-2.5">
+          <option value="HOMOLOGADOS">Homologados ISS</option>
+          <option value="TODOS">Todos (10.234)</option>
+          <option value="UVR">Quirúrgico (UVR)</option>
+          <option value="FIJO">Tarifa Plena ($)</option>
+          <option value="SIN_TARIFA">Sin Homologar</option>
+        </select>
+
+        <select id="hom-filter-esp" class="md:col-span-2 bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl p-2.5">
+          <option value="TODOS">Especialidad: Todas</option>
+        </select>
+
+        <select id="hom-filter-rips" class="md:col-span-1 bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl p-2.5">
+          <option value="TODOS">RIPS</option>
+          <option value="AP">AP</option>
+          <option value="AC">AC</option>
+          <option value="AT">AT</option>
+        </select>
+
+        <select id="hom-filter-cob" class="md:col-span-1 bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl p-2.5">
+          <option value="TODOS">Cob.</option>
+          <option value="POS">POS</option>
+          <option value="NO POS">NO POS</option>
+        </select>
+
+        <select id="hom-filter-traz" class="md:col-span-2 bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl p-2.5">
+          <option value="TODOS">Trazabilidad: Todas</option>
+          <option value="SIN CAMBIOS">Exacto (Sin Cambios)</option>
+          <option value="HOMOLOGADO">Homologado</option>
+          <option value="PARAGRAFO">Parágrafo</option>
+          <option value="SIN HOMOLOGAR">Sin Homologar</option>
+        </select>
+      </div>
+
+      <!-- Tabla Homologadora -->
+      <div id="homologador-table-card" class="bento-card homologador-table-card overflow-hidden">
+        <div class="data-table-wrap">
+          <table class="w-full min-w-[1220px] text-xs text-left text-slate-700">
+            <thead class="text-[11px] uppercase bg-[#0F2C59] text-white">
+              <tr>
+                <th scope="col" class="px-4 py-3.5 sortable-th" data-sort="cups">CUPS 2026 ↕</th>
+                <th scope="col" class="px-4 py-3.5 sortable-th" data-sort="descCups">Descripción CUPS 2026 ↕</th>
+                <th scope="col" class="px-3 py-3.5 sortable-th" data-sort="iss">ISS 2001 / Ref. ↕</th>
+                <th scope="col" class="px-4 py-3.5">Descripción ISS 2001</th>
+                <th scope="col" class="px-3 py-3.5">Especialidad</th>
+                <th scope="col" class="px-3 py-3.5 text-center">Estado</th>
+                <th scope="col" class="px-3 py-3.5 text-right sortable-th" data-sort="val">UVR / Base ↕</th>
+                <th scope="col" class="px-4 py-3.5 text-right sortable-th" data-sort="cop">Liquidado (COP) ↕</th>
+                <th scope="col" class="px-3 py-3.5 text-center">RIPS</th>
+                <th scope="col" class="px-3 py-3.5 text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="hom-tbody" class="divide-y divide-slate-200/70 bg-white"></tbody>
+          </table>
+        </div>
+
+        <div class="px-4 py-3 bg-slate-50/90 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <span id="hom-page-info">Mostrando 1–50</span>
+            <select id="hom-page-size" class="bg-white border border-slate-300 text-slate-900 text-xs font-bold rounded-lg px-2 py-1">
+              <option value="25">25 / pág</option>
+              <option value="50" selected>50 / pág</option>
+              <option value="100">100 / pág</option>
+            </select>
+          </div>
+          <nav aria-label="Paginación Homologador">
+            <ul class="inline-flex -space-x-px text-xs h-8 font-bold">
+              <li><button type="button" id="hom-prev-btn" class="flex items-center justify-center px-3 h-8 text-slate-700 bg-white border border-e-0 border-slate-300 rounded-s-lg hover:bg-slate-100">Anterior</button></li>
+              <li><span id="hom-page-num" class="flex items-center justify-center px-3.5 h-8 text-white bg-[#0F2C59] border border-slate-300">1 / 1</span></li>
+              <li><button type="button" id="hom-next-btn" class="flex items-center justify-center px-3 h-8 text-slate-700 bg-white border border-slate-300 rounded-e-lg hover:bg-slate-100">Siguiente</button></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 3: MANUAL ISS 2001 SOLO (ACUERDO 256 PURO — SIN HOMOLOGACIÓN)
+         ================================================================ -->
+    <section id="view-manual-iss" class="view-panel space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F2C59]">
+            Manual ISS 2001 Solo
+          </h2>
+          <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full border border-amber-300">
+            ACUERDO 256 DE 2001
+          </span>
+          <span class="bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1 rounded-full">
+            TARIFARIO PURO SIN HOMOLOGACIÓN
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="miss-result-badge" class="font-mono-num bg-blue-100 text-blue-900 text-xs font-bold px-3 py-1.5 rounded-xl">
+            0 códigos ISS
+          </span>
+          <button
+            type="button"
+            id="btn-export-miss-xlsx"
+            class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 rounded-xl shadow-sm transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exportar Manual ISS (.xlsx)
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Tarjetas KPI del Manual ISS Puro -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bento-card kpi-accent-navy p-4 flex flex-col justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Manual ISS 2001</h3>
+          <div id="miss-kpi-total" class="font-mono-num text-2xl font-extrabold text-[#0F2C59]">0</div>
+          <span class="w-fit bg-slate-100 text-slate-800 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">Capítulos I, II, III y IV</span>
+        </div>
+        <div class="bento-card kpi-accent-crimson p-4 flex flex-col justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Cap. I · Quirúrgicos UVR</h3>
+          <div id="miss-kpi-cap1" class="font-mono-num text-2xl font-extrabold text-[#9E2A2B]">0</div>
+          <span class="w-fit bg-rose-100 text-rose-900 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">Artículos 1 al 18</span>
+        </div>
+        <div class="bento-card kpi-accent-gold p-4 flex flex-col justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Cap. II · Diagnóstico y Apoyo</h3>
+          <div id="miss-kpi-cap2" class="font-mono-num text-2xl font-extrabold text-[#0F2C59]">0</div>
+          <span class="w-fit bg-amber-100 text-amber-900 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">Artículos 25 al 41</span>
+        </div>
+        <div class="bento-card kpi-accent-teal p-4 flex flex-col justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Cap. III y IV · Estancias y Conjuntos</h3>
+          <div id="miss-kpi-cap34" class="font-mono-num text-2xl font-extrabold text-[#2B6777]">0</div>
+          <span class="w-fit bg-emerald-100 text-emerald-900 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">Artículos 53 al 95</span>
+        </div>
+      </div>
+
+      <!-- Barra de Búsqueda y Filtros Manual ISS Solo -->
+      <div class="bento-card p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div class="relative md:col-span-5">
+          <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </div>
+          <input
+            type="search"
+            id="miss-search"
+            placeholder="Buscar código ISS, Ref. (ej. 01100, S23101, C40818) o descripción..."
+            class="bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl focus:ring-amber-500 focus:border-amber-500 block w-full ps-9 p-2.5"
+          />
+        </div>
+
+        <select id="miss-filter-cap" class="md:col-span-3 bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl p-2.5">
+          <option value="TODOS">Capítulo: Todos</option>
+          <option value="I">Cap. I · Quirúrgicos UVR (Art. 1–18)</option>
+          <option value="II">Cap. II · Diagnóstico y Apoyo (Art. 25–41)</option>
+          <option value="III">Cap. III · Estancias, Salas, Serv. (Art. 53–93)</option>
+          <option value="IV">Cap. IV · Conjuntos Integrales (Art. 95)</option>
+        </select>
+
+        <select id="miss-filter-sec" class="md:col-span-2 bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl p-2.5">
+          <option value="TODOS">Sección: Todas</option>
+        </select>
+
+        <select id="miss-filter-tipo" class="md:col-span-2 bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl p-2.5">
+          <option value="TODOS">Unidad: Todas</option>
+          <option value="UVR">Solo UVR</option>
+          <option value="FIJO">Solo Pesos ($)</option>
+        </select>
+      </div>
+
+      <!-- Tabla Pura Manual ISS 2001 -->
+      <div id="miss-table-card" class="bento-card homologador-table-card overflow-hidden">
+        <div class="data-table-wrap">
+          <table class="w-full min-w-[1120px] text-xs text-left text-slate-700">
+            <thead class="text-[11px] uppercase bg-[#0F2C59] text-white">
+              <tr>
+                <th scope="col" class="px-4 py-3.5 miss-sortable-th sortable-th" data-msort="ref">Ref. ISS ↕</th>
+                <th scope="col" class="px-4 py-3.5 miss-sortable-th sortable-th" data-msort="cod">Código ISS ↕</th>
+                <th scope="col" class="px-3 py-3.5 miss-sortable-th sortable-th" data-msort="art">Cap. / Art. ↕</th>
+                <th scope="col" class="px-4 py-3.5">Especialidad / Sección</th>
+                <th scope="col" class="px-4 py-3.5 miss-sortable-th sortable-th" data-msort="desc">Descripción Oficial Acuerdo 256 ↕</th>
+                <th scope="col" class="px-3 py-3.5 text-right miss-sortable-th sortable-th" data-msort="val">UVR / Base ↕</th>
+                <th scope="col" class="px-4 py-3.5 text-right miss-sortable-th sortable-th" data-msort="cop">Liquidado (COP) ↕</th>
+                <th scope="col" class="px-3 py-3.5 text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="miss-tbody" class="divide-y divide-slate-200/70 bg-white"></tbody>
+          </table>
+        </div>
+
+        <div class="px-4 py-3 bg-slate-50/90 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <span id="miss-page-info">Mostrando 1–50</span>
+            <select id="miss-page-size" class="bg-white border border-slate-300 text-slate-900 text-xs font-bold rounded-lg px-2 py-1">
+              <option value="25">25 / pág</option>
+              <option value="50" selected>50 / pág</option>
+              <option value="100">100 / pág</option>
+            </select>
+          </div>
+          <nav aria-label="Paginación Manual ISS">
+            <ul class="inline-flex -space-x-px text-xs h-8 font-bold">
+              <li><button type="button" id="miss-prev-btn" class="flex items-center justify-center px-3 h-8 text-slate-700 bg-white border border-e-0 border-slate-300 rounded-s-lg hover:bg-slate-100">Anterior</button></li>
+              <li><span id="miss-page-num" class="flex items-center justify-center px-3.5 h-8 text-white bg-[#0F2C59] border border-slate-300">1 / 1</span></li>
+              <li><button type="button" id="miss-next-btn" class="flex items-center justify-center px-3 h-8 text-slate-700 bg-white border border-slate-300 rounded-e-lg hover:bg-slate-100">Siguiente</button></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 4: SIMULADOR QUIRÚRGICO UVR (REGLAS EXACTAS ACUERDO 256)
+         ================================================================ -->
+    <section id="view-quirurgico" class="view-panel space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F2C59]">
+            Simulador Quirúrgico UVR — Acuerdo 256
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Liquidación exacta Artículos 59–85: Honorarios, Ayudantía (≥50 / ≥450 UVR), Cirugía Múltiple/Bilateral, 4 Tipos de Sala y Materiales.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="btn-add-qx-drawer"
+          class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-[#9E2A2B] hover:bg-red-800 rounded-xl shadow-sm transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Agregar Liquidación al Liquidador
+        </button>
+      </div>
+
+      <!-- Panel Interactivo del Simulador -->
+      <div class="bento-card p-5 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+          <div class="md:col-span-2">
+            <label for="sim-code" class="block mb-1 text-xs font-bold text-slate-700">Código CUPS / ISS</label>
+            <input type="text" id="sim-code" value="512104" class="font-mono-num bg-white border border-slate-300 text-slate-900 text-xs font-bold rounded-xl block w-full p-2.5" />
+          </div>
+          <div class="md:col-span-4">
+            <label for="sim-desc" class="block mb-1 text-xs font-bold text-slate-700">Procedimiento Quirúrgico</label>
+            <input type="text" id="sim-desc" value="COLECISTECTOMÍA POR LAPAROSCOPIA" class="bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl block w-full p-2.5" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="sim-uvr" class="block mb-1 text-xs font-bold text-[#0F2C59]">Cantidad UVR</label>
+            <input type="number" id="sim-uvr" value="160" min="1" step="1" class="font-mono-num bg-white border-2 border-[#0F2C59]/40 text-[#0F2C59] text-sm font-extrabold rounded-xl block w-full p-2" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="sim-sala" class="block mb-1 text-xs font-bold text-slate-700">Tipo de Sala</label>
+            <select id="sim-sala" class="bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl block w-full p-2.5">
+              <option value="QUIROFANO">Quirófano / Parto (Art. 77)</option>
+              <option value="ESPECIAL">Sala Especial (Art. 79)</option>
+              <option value="ENDOSCOPIA">Sala Endoscopia (Art. 80)</option>
+              <option value="BASICA">Sala Básica (Art. 81)</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label for="sim-regla" class="block mb-1 text-xs font-bold text-slate-700">Regla Acto Qx</label>
+            <select id="sim-regla" class="bg-white border border-slate-300 text-slate-900 text-xs font-semibold rounded-xl block w-full p-2.5">
+              <option value="UNICA">Única / Principal (100%)</option>
+              <option value="BILATERAL">Bilateral Art. 64 (+75%)</option>
+              <option value="IGUAL_VIA">Múlt. Igual Vía Art. 65 (60%/50%)</option>
+              <option value="DIF_VIA">Múlt. Dif. Vía Art. 66 (75%/50%)</option>
+              <option value="DIF_ESP">Distinta Esp. Art. 67 (100/75/50%)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Opciones Finas Acuerdo 256 (Art. 59, 61, 63, 77 Par. 4) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-1">
+          <select id="sim-cirujano-tipo" class="bg-slate-50 border border-slate-200 text-slate-800 text-[11px] font-bold rounded-lg p-2">
+            <option value="ESP">Cirujano Especialista ($1.270)</option>
+            <option value="GEN">Médico/Odont. Gral ($810)</option>
+            <option value="NO">Sin Cirujano ($0)</option>
+          </select>
+          <select id="sim-anestesia-tipo" class="bg-slate-50 border border-slate-200 text-slate-800 text-[11px] font-bold rounded-lg p-2">
+            <option value="SI">Anestesia Gral/Reg ($960)</option>
+            <option value="LOCAL">Anestesia Local ($0 Art.61)</option>
+          </select>
+          <select id="sim-ayudantia-tipo" class="bg-slate-50 border border-slate-200 text-slate-800 text-[11px] font-bold rounded-lg p-2">
+            <option value="AUTO">Ayudantía Auto (≥50 UVR)</option>
+            <option value="ESP960">Ayud. Especialista ($960 Art.63)</option>
+            <option value="NO">Sin Ayudantía ($0)</option>
+          </select>
+          <select id="sim-sala-desc" class="bg-slate-50 border border-slate-200 text-slate-800 text-[11px] font-bold rounded-lg p-2">
+            <option value="0">Sala Completa (0% desc.)</option>
+            <option value="0.20">Sin Instrumentación (-20%)</option>
+            <option value="0.25">Sin Enfermería (-25%)</option>
+            <option value="0.45">Sin Inst. y Enf. (-45%)</option>
+            <option value="1">Sin Derechos Sala ($0)</option>
+          </select>
+          <label class="inline-flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer">
+            <span class="text-[11px] font-bold text-slate-700">Materiales Art. 85</span>
+            <input type="checkbox" id="sim-opt-mat" checked class="w-4 h-4 text-[#0F2C59] rounded border-slate-300 focus:ring-amber-500" />
+          </label>
+          <div class="flex items-center justify-center bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-amber-900">
+            <span id="sim-mat-note">Tramo fijo ≤170 UVR</span>
+          </div>
+        </div>
+
+        <!-- Selector Rápido de Tramos UVR Oficiales -->
+        <div class="space-y-2 pt-2 border-t border-slate-200/70">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">
+              Accesos Rápidos por Tramo UVR (Art. 77 y 85)
+            </h3>
+            <div class="flex items-center gap-2">
+              <span class="bg-blue-100 text-blue-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full">≤170 UVR Materiales Fijos</span>
+              <span class="bg-rose-100 text-rose-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full">>170 UVR Materiales al Consumo</span>
+            </div>
+          </div>
+          <div id="uvr-pill-grid" class="grid grid-cols-4 sm:grid-cols-8 lg:grid-cols-12 gap-1.5"></div>
+        </div>
+
+        <!-- Desglose Exacto del Procedimiento -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2">
+          <div class="lg:col-span-4 rounded-2xl bg-gradient-to-br from-[#0F2C59] to-[#1C4480] text-white p-5 flex flex-col justify-between gap-4 shadow-md">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="sim-card-title" class="text-lg font-extrabold">160 UVR</h3>
+              <span id="sim-card-badge" class="bg-amber-400 text-slate-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">QUIRÓFANO</span>
+            </div>
+            <div>
+              <div id="sim-card-pleno" class="font-mono-num text-xs font-bold text-amber-300">ISS Pleno: $0</div>
+              <div id="sim-card-cop" class="font-mono-num text-3xl font-extrabold tracking-tight">$0</div>
+            </div>
+            <div class="flex items-center justify-between text-xs border-t border-white/15 pt-3">
+              <span id="sim-card-rule" class="font-semibold text-blue-100">Única / Principal</span>
+              <span id="sim-card-factor" class="font-mono-num font-bold text-amber-200">ISS Pleno (+0%)</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-4">
+            <div id="sim-components-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+                <span>Distribución Proporcional Exacta por Componente</span>
+                <span id="sim-bar-legend" class="font-mono-num">100%</span>
+              </div>
+              <div id="sim-proportion-bar" class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-200"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLA 1: LIQUIDACIÓN DE HONORARIOS POR VALOR DE UVR (ART. 59, 61 Y 63) -->
+      <div class="bento-card overflow-hidden">
+        <div class="p-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-[#0F2C59]">
+              Liquidación de Honorarios Profesionales por Valor de UVR (Art. 59, 61 y 63)
+            </h3>
+            <p id="hon-table-subtitle" class="text-[11px] font-semibold text-slate-500 mt-0.5">
+              Cálculo exacto para 160 UVR · ISS Pleno (+0%)
+            </p>
+          </div>
+          <span class="bg-blue-100 text-blue-900 text-[11px] font-bold px-2.5 py-1 rounded-full">
+            Tarifa Unitaria × UVR × Regla Acto Qx
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left text-slate-700">
+            <thead class="text-[11px] uppercase bg-[#0F2C59] text-white">
+              <tr>
+                <th class="px-4 py-3">Cód. ISS</th>
+                <th class="px-4 py-3">Profesional / Componente</th>
+                <th class="px-4 py-3">Condición Acuerdo 256</th>
+                <th class="px-3 py-3 text-right">Valor / UVR Pleno</th>
+                <th class="px-3 py-3 text-right">Valor / UVR Activo</th>
+                <th class="px-4 py-3 text-center">Fórmula Aplicada</th>
+                <th class="px-4 py-3 text-right">Liquidado (COP)</th>
+              </tr>
+            </thead>
+            <tbody id="qx-honorarios-tbody" class="divide-y divide-slate-200/70 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TABLA 2: LIQUIDACIÓN POR ESCENARIO QUIRÚRGICO (BILATERAL, IGUAL VÍA, DIFERENTE VÍA, DISTINTA ESP.) -->
+      <div class="bento-card overflow-hidden">
+        <div class="p-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-[#0F2C59]">
+              Tabla de Liquidación por Escenario: Única, Bilateral, Igual Vía, Diferente Vía y Distinta Especialidad
+            </h3>
+            <p id="esc-table-subtitle" class="text-[11px] font-semibold text-slate-500 mt-0.5">
+              Artículos 64, 65, 66, 67, 77 (Par. 5 y 6) y 85 (Par. 5) · Haz clic en una fila para aplicar ese escenario
+            </p>
+          </div>
+          <button type="button" id="btn-export-esc-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 rounded-xl shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exportar Escenarios (.xlsx)
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[1060px] text-xs text-left text-slate-700">
+            <thead class="text-[11px] uppercase bg-[#2B6777] text-white">
+              <tr>
+                <th class="px-4 py-3">Escenario / Norma Acuerdo 256</th>
+                <th class="px-3 py-3 text-center">% Cir / Ane / Ayu</th>
+                <th class="px-3 py-3 text-center">% Sala / Mat</th>
+                <th class="px-3 py-3 text-right">Cirujano</th>
+                <th class="px-3 py-3 text-right">Anestesia</th>
+                <th class="px-3 py-3 text-right">Ayudantía</th>
+                <th class="px-3 py-3 text-right">Derechos Sala</th>
+                <th class="px-3 py-3 text-right">Materiales</th>
+                <th class="px-4 py-3 text-right">Total Liquidado (COP)</th>
+              </tr>
+            </thead>
+            <tbody id="qx-escenarios-tbody" class="divide-y divide-slate-200/70 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Matriz Completa de Tramos UVR del Acuerdo 256 -->
+      <div class="bento-card overflow-hidden">
+        <div class="p-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-[#0F2C59]">
+            Matriz Oficial de Derechos de Sala y Materiales por Tramo UVR (Art. 77, 79, 80, 81 y 85)
+          </h3>
+          <button type="button" id="btn-export-qx-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 rounded-xl shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exportar Matriz Excel (.xlsx)
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left text-slate-700">
+            <thead class="text-[11px] uppercase bg-[#0F2C59] text-white">
+              <tr>
+                <th class="px-3 py-3">Tramo UVR</th>
+                <th class="px-3 py-3 text-center">Cód. Quirófano</th>
+                <th class="px-3 py-3 text-right">Quirófano (Art.77)</th>
+                <th class="px-3 py-3 text-right">Especial (Art.79)</th>
+                <th class="px-3 py-3 text-right">Endoscopia (Art.80)</th>
+                <th class="px-3 py-3 text-right">Básica (Art.81)</th>
+                <th class="px-3 py-3 text-right">Materiales Qx (Art.85)</th>
+                <th class="px-4 py-3 text-right">Total Ref. Máx Tramo</th>
+              </tr>
+            </thead>
+            <tbody id="qx-matrix-tbody" class="divide-y divide-slate-200/70 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 5: GUÍA / MANUAL DE USUARIO ISS 2001
+         ================================================================ -->
+    <section id="view-manual" class="view-panel space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F2C59]">
+          Guía Normativa y Manual de Usuario
+        </h2>
+        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full border border-amber-300">
+          ACUERDO 256 DE 2001 · CUPS 2026
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bento-card p-5 space-y-4">
+          <h3 class="text-lg font-extrabold text-[#0F2C59]">Condiciones Exactas del Manual ISS 2001</h3>
+          <div id="manual-accordion" data-accordion="collapse" data-active-classes="bg-amber-50 text-[#0F2C59]" data-inactive-classes="text-slate-700">
+            <h4 id="acc-head-1">
+              <button type="button" class="flex items-center justify-between w-full p-4 font-bold text-sm text-left border border-b-0 border-slate-200 rounded-t-xl hover:bg-slate-50 gap-3" data-accordion-target="#acc-body-1" aria-expanded="true" aria-controls="acc-body-1">
+                <span>1. Valores Oficiales por UVR (Artículos 59, 61 y 63)</span>
+                <svg data-accordion-icon class="w-3 h-3 rotate-180 shrink-0" fill="none" viewBox="0 0 10 6"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/></svg>
+              </button>
+            </h4>
+            <div id="acc-body-1" class="hidden" aria-labelledby="acc-head-1">
+              <div class="p-4 border border-b-0 border-slate-200 text-sm text-slate-700 space-y-1.5">
+                <ul class="list-disc ps-5 space-y-1">
+                  <li><strong>Especialista Clínicas Quirúrgicas / Ginecoobstétricas (S41101):</strong> <span class="font-mono-num font-bold">$1.270</span> por UVR.</li>
+                  <li><strong>Especialista en Anestesiología (S41201):</strong> <span class="font-mono-num font-bold">$960</span> por UVR (únicamente anestesia general o regional; local no causa honorario, Art. 61 Par. 1).</li>
+                  <li><strong>Médico Ayudante Quirúrgico (S41301):</strong> <span class="font-mono-num font-bold">$360</span> por UVR (solo en quirófano y procedimientos ≥ 50 UVR, Art. 63). En procedimientos ≥ 450 UVR o código <code class="font-mono-num">815101</code> con ayudante especialista de igual especialidad: <span class="font-mono-num font-bold">$960</span> por UVR.</li>
+                  <li><strong>Médico u Odontólogo General (S41401):</strong> <span class="font-mono-num font-bold">$810</span> por UVR.</li>
+                </ul>
+              </div>
+            </div>
+
+            <h4 id="acc-head-2">
+              <button type="button" class="flex items-center justify-between w-full p-4 font-bold text-sm text-left border border-b-0 border-slate-200 hover:bg-slate-50 gap-3" data-accordion-target="#acc-body-2" aria-expanded="false" aria-controls="acc-body-2">
+                <span>2. Derechos de Sala según Área Locativa (Artículos 77, 79, 80 y 81)</span>
+                <svg data-accordion-icon class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 10 6"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/></svg>
+              </button>
+            </h4>
+            <div id="acc-body-2" class="hidden" aria-labelledby="acc-head-2">
+              <div class="p-4 border border-b-0 border-slate-200 text-sm text-slate-700 space-y-1.5">
+                <ul class="list-disc ps-5 space-y-1">
+                  <li><strong>Quirófano / Sala de Parto (Art. 77):</strong> 22 tramos de 1 a 450 UVR (<code class="font-mono-num">S23101</code> a <code class="font-mono-num">S23315</code>). Para más de 450 UVR se liquida <strong class="font-mono-num">UVR × $1.410</strong> (Par. 1). Descuentos por recurso humano (Par. 4): Instrumentación -20%, Enfermería -25%, ambos -45%.</li>
+                  <li><strong>Sala de Procedimientos Especial (Art. 79):</strong> <code class="font-mono-num">S22201</code> a <code class="font-mono-num">S22214</code> (hasta 200 UVR), sin recargo bilateral ni múltiple.</li>
+                  <li><strong>Sala de Endoscopia (Art. 80):</strong> <code class="font-mono-num">S22224</code> a <code class="font-mono-num">S22237</code> (hasta 200 UVR), sin recargo bilateral ni múltiple.</li>
+                  <li><strong>Sala de Procedimientos Básica (Art. 81):</strong> <code class="font-mono-num">S22104</code> a <code class="font-mono-num">S22115</code> (hasta 150 UVR), sin recargo bilateral ni múltiple.</li>
+                </ul>
+              </div>
+            </div>
+
+            <h4 id="acc-head-3">
+              <button type="button" class="flex items-center justify-between w-full p-4 font-bold text-sm text-left border border-b-0 border-slate-200 hover:bg-slate-50 gap-3" data-accordion-target="#acc-body-3" aria-expanded="false" aria-controls="acc-body-3">
+                <span>3. Materiales de Sutura, Curación, Agentes y Gases (Artículo 85)</span>
+                <svg data-accordion-icon class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 10 6"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/></svg>
+              </button>
+            </h4>
+            <div id="acc-body-3" class="hidden" aria-labelledby="acc-head-3">
+              <div class="p-4 border border-b-0 border-slate-200 text-sm text-slate-700 space-y-1.5">
+                <ul class="list-disc ps-5 space-y-1">
+                  <li><strong>En Quirófano de 1 a 170 UVR:</strong> Tarifa fija por tramo (<code class="font-mono-num">S55101</code> $31.000 hasta <code class="font-mono-num">S55113</code> $152.910).</li>
+                  <li><strong>En Quirófano con más de 170 UVR (Par. 1):</strong> Los materiales de sutura y curación se facturan <strong>al consumo real</strong>; oxígeno, agentes y gases anestésicos quedan incluidos en derechos de sala.</li>
+                  <li><strong>Sala Especial o Endoscopia (Par. 2):</strong> Tarifa fija <code class="font-mono-num">S55114</code> = <strong class="font-mono-num">$24.270</strong>.</li>
+                  <li><strong>Sala Básica o Curaciones (Par. 3):</strong> Tarifa fija <code class="font-mono-num">S55115</code> = <strong class="font-mono-num">$10.350</strong>.</li>
+                </ul>
+              </div>
+            </div>
+
+            <h4 id="acc-head-4">
+              <button type="button" class="flex items-center justify-between w-full p-4 font-bold text-sm text-left border border-slate-200 rounded-b-xl hover:bg-slate-50 gap-3" data-accordion-target="#acc-body-4" aria-expanded="false" aria-controls="acc-body-4">
+                <span>4. Cirugía Bilateral y Múltiple (Artículos 64, 65, 66, 67, 77 y 85)</span>
+                <svg data-accordion-icon class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 10 6"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/></svg>
+              </button>
+            </h4>
+            <div id="acc-body-4" class="hidden" aria-labelledby="acc-head-4">
+              <div class="p-4 border border-t-0 border-slate-200 rounded-b-xl text-sm text-slate-700 space-y-1.5">
+                <ul class="list-disc ps-5 space-y-1">
+                  <li><strong>Bilateral mismo acto (Art. 64):</strong> +75% adicional (175% total) sobre honorarios, derechos de sala de quirófano y materiales (≤170 UVR).</li>
+                  <li><strong>Mismo especialista · Igual vía adicional (Art. 65):</strong> 60% honorarios (Cirujano, Anestesia y Ayudantía), 50% sala de quirófano y 50% materiales.</li>
+                  <li><strong>Mismo especialista · Diferente vía adicional (Art. 66):</strong> 75% honorarios, 50% sala de quirófano y 50% materiales.</li>
+                  <li><strong>Distinta especialidad (Art. 67):</strong> 100% Cirujano principal de esa especialidad, 75% Anestesia (Par. 1), 50% Ayudantía (Par. 2), 100% Sala y Materiales para su principal.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-5">
+          <div class="bento-card p-5 space-y-4">
+            <h3 class="text-lg font-extrabold text-[#0F2C59]">Flujo de Trabajo</h3>
+            <ol class="relative border-s-2 border-amber-400 ms-2.5 space-y-5 text-xs">
+              <li class="ms-5">
+                <span class="absolute flex items-center justify-center w-5 h-5 bg-[#0F2C59] text-white rounded-full -start-[11px] font-bold text-[10px]">1</span>
+                <h4 class="font-extrabold text-slate-900 text-sm">Ajustar ISS + % y Sala</h4>
+                <div class="text-slate-600 mt-0.5">Inicia siempre en ISS Pleno (+0%). Ingresa el % adicional pactado (ej. 30 para ISS + 30% o -10 para descuento).</div>
+              </li>
+              <li class="ms-5">
+                <span class="absolute flex items-center justify-center w-5 h-5 bg-[#0F2C59] text-white rounded-full -start-[11px] font-bold text-[10px]">2</span>
+                <h4 class="font-extrabold text-slate-900 text-sm">Consultar Homologador o Manual ISS</h4>
+                <div class="text-slate-600 mt-0.5">Busca por CUPS 2026 en <strong>Homologador</strong> o consulta el Acuerdo 256 puro en <strong>Manual ISS</strong>.</div>
+              </li>
+              <li class="ms-5">
+                <span class="absolute flex items-center justify-center w-5 h-5 bg-[#9E2A2B] text-white rounded-full -start-[11px] font-bold text-[10px]">3</span>
+                <h4 class="font-extrabold text-slate-900 text-sm">Liquidar y Exportar Excel (.xlsx)</h4>
+                <div class="text-slate-600 mt-0.5">Acumula procedimientos en el <strong>Liquidador</strong> lateral y descarga el libro Excel con desglose completo.</div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="bento-card p-5 space-y-3">
+            <h3 class="text-lg font-extrabold text-[#0F2C59]">Atajos de Teclado</h3>
+            <ul class="space-y-2.5 text-xs font-semibold text-slate-700">
+              <li class="flex items-center justify-between">
+                <span>Buscador Spotlight</span>
+                <div class="flex items-center gap-1"><kbd class="px-2 py-1 text-[11px] font-bold bg-slate-100 border border-slate-300 rounded-md">Ctrl</kbd><span>+</span><kbd class="px-2 py-1 text-[11px] font-bold bg-slate-100 border border-slate-300 rounded-md">K</kbd></div>
+              </li>
+              <li class="flex items-center justify-between">
+                <span>Cambiar Vista (1 a 5)</span>
+                <div class="flex items-center gap-1"><kbd class="px-2 py-1 text-[11px] font-bold bg-slate-100 border border-slate-300 rounded-md">Alt</kbd><span>+</span><kbd class="px-2 py-1 text-[11px] font-bold bg-slate-100 border border-slate-300 rounded-md">1–5</kbd></div>
+              </li>
+              <li class="flex items-center justify-between">
+                <span>Cerrar Ventana Activa</span>
+                <kbd class="px-2 py-1 text-[11px] font-bold bg-slate-100 border border-slate-300 rounded-md">Esc</kbd>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================================================================
+       DOCK FLOTANTE INFERIOR + ORB BUSCADOR SPOTLIGHT
+       ================================================================ -->
+  <div class="bottom-dock-wrap" role="navigation" aria-label="Navegación principal">
+    <div class="bottom-dock">
+      <div class="grid h-14 grid-cols-5 gap-1 font-medium">
+        <button type="button" data-view="tablero" class="dock-btn is-active inline-flex flex-col items-center justify-center px-2">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span class="text-[11px] font-bold">Tablero</span>
+        </button>
+
+        <button type="button" data-view="homologador" class="dock-btn inline-flex flex-col items-center justify-center px-2">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span class="text-[11px] font-bold">Homologador</span>
+        </button>
+
+        <button type="button" data-view="manual-iss" class="dock-btn inline-flex flex-col items-center justify-center px-1.5">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span class="text-[11px] font-bold whitespace-nowrap">Manual ISS</span>
+        </button>
+
+        <button type="button" data-view="quirurgico" class="dock-btn inline-flex flex-col items-center justify-center px-2">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+          <span class="text-[11px] font-bold">Quirúrgico</span>
+        </button>
+
+        <button type="button" data-view="manual" class="dock-btn inline-flex flex-col items-center justify-center px-2">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-[11px] font-bold">Guía</span>
+        </button>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      id="btn-open-spotlight"
+      title="Buscador Spotlight (Ctrl+K)"
+      class="spotlight-orb inline-flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-amber-300"
+      aria-label="Buscador Instantáneo CUPS / ISS"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- MODAL: BUSCADOR SPOTLIGHT (CTRL+K) -->
+  <div id="spotlight-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-start pt-16 w-full md:inset-0 h-full bg-slate-900/45 backdrop-blur-sm">
+    <div class="relative p-4 w-full max-w-2xl">
+      <div class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="flex items-center justify-between p-4 border-b border-slate-200 bg-slate-50">
+          <h3 class="text-base font-extrabold text-[#0F2C59]">Buscador Spotlight CUPS 2026 · ISS 2001</h3>
+          <button type="button" id="btn-close-spotlight" class="text-slate-400 hover:bg-slate-200 hover:text-slate-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center">✕</button>
+        </div>
+        <div class="p-4 space-y-3">
+          <input type="search" id="spotlight-input" placeholder="Escribe código CUPS, código ISS, Ref. o procedimiento..."
+            class="bg-slate-50 border border-slate-300 text-slate-900 text-sm font-semibold rounded-xl focus:ring-amber-500 focus:border-amber-500 block w-full p-3" />
+          <div id="spotlight-results" class="max-h-80 overflow-y-auto divide-y divide-slate-200"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FICHA DETALLADA DEL PROCEDIMIENTO -->
+  <div id="detail-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-full bg-slate-900/45 backdrop-blur-sm">
+    <div class="relative p-4 w-full max-w-2xl">
+      <div class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="flex items-center justify-between p-4 bg-[#0F2C59] text-white">
+          <h3 id="detail-modal-title" class="text-base font-extrabold">Ficha Exacta ISS 2001</h3>
+          <button type="button" id="btn-close-detail" class="text-slate-200 hover:bg-white/15 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center">✕</button>
+        </div>
+        <div id="detail-modal-body" class="p-5 space-y-4 text-sm"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER LATERAL: LIQUIDADOR RÁPIDO EXACTO ISS 2001 -->
+  <div id="liquidador-drawer" class="fixed top-0 right-0 z-50 h-screen p-5 overflow-y-auto transition-transform translate-x-full bg-white w-full max-w-md border-s border-slate-200 shadow-2xl flex flex-col justify-between" tabindex="-1" aria-labelledby="drawer-right-label">
+    <div class="space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div>
+          <h3 id="drawer-right-label" class="text-lg font-extrabold text-[#0F2C59]">Liquidador Rápido ISS</h3>
+          <p id="drawer-subtitle" class="text-[11px] font-semibold text-slate-500">Acuerdo 256 · ISS Pleno (+0%)</p>
+        </div>
+        <button type="button" data-drawer-hide="liquidador-drawer" aria-controls="liquidador-drawer" class="text-slate-400 hover:bg-slate-200 hover:text-slate-900 rounded-lg text-sm w-8 h-8 inline-flex items-center justify-center">✕</button>
+      </div>
+      <div id="drawer-items-list" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+    </div>
+
+    <div class="pt-4 border-t border-slate-200 space-y-3">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+        <span>Total UVR Acumuladas</span>
+        <span id="drawer-total-uvr" class="font-mono-num text-sm text-slate-900">0 UVR</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-extrabold text-slate-900">Total Liquidado (COP)</span>
+        <span id="drawer-total-cop" class="font-mono-num text-2xl font-extrabold text-[#0F2C59]">$0</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="btn-drawer-clear" class="px-3 py-2.5 text-xs font-bold text-[#9E2A2B] bg-rose-50 hover:bg-rose-100 rounded-xl">Vaciar</button>
+        <button type="button" id="btn-drawer-export" class="px-3 py-2.5 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-xl shadow-sm">Exportar Excel (.xlsx)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="app-toast" class="hidden fixed top-16 right-5 z-50 flex items-center gap-3 p-3.5 text-xs font-bold text-white bg-[#0F2C59] rounded-xl shadow-xl border border-amber-400/50" role="alert">
+    <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-400 text-slate-950">✓</span>
+    <span id="app-toast-msg">Operación completada</span>
+  </div>
+
+  <!-- Librerías y Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="iss-data.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
